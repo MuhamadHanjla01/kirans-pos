@@ -6,12 +6,22 @@
   </p>
 
   <p>
+    <a href="https://kirans-pos.vercel.app/">
+      <img src="https://img.shields.io/badge/Live%20Store%20App-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Store App" />
+    </a>
+    <a href="https://kirans-pos.vercel.app/admin/">
+      <img src="https://img.shields.io/badge/Live%20Admin%20Panel-Vercel-10B981?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Admin Panel" />
+    </a>
+    <img src="https://img.shields.io/badge/Database-Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
     <img src="https://img.shields.io/badge/Flutter-3.27+-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" />
-    <img src="https://img.shields.io/badge/Dart-3.6+-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart" />
-    <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
     <img src="https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge" alt="MIT License" />
   </p>
 </div>
+
+## 🌐 Live Deployment (Vercel + Supabase)
+- **Store POS App:** https://kirans-pos.vercel.app/
+- **Super Admin Panel:** https://kirans-pos.vercel.app/admin/
+- **Backend & Database:** Vercel Serverless Functions (`/api/*`) + Supabase Postgres (`ap-south-1`)
 
 ---
 
