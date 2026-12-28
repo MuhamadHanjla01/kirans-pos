@@ -15,6 +15,20 @@
 
 ---
 
+## 📸 Screenshots
+
+<div align="center">
+  <img src="web/og-preview.png" alt="Kiran's POS Overview" width="100%" />
+</div>
+
+<br />
+
+| Dynamic UPI QR Checkout | Real-Time Khata Ledger | Super Admin Web Panel |
+| :---: | :---: | :---: |
+| <img src="assets/screenshots/pos_upi_qr.jpg" alt="Dynamic UPI QR" width="260" /> | <img src="assets/screenshots/khata_ledger.jpg" alt="Khata Ledger" width="260" /> | <img src="assets/screenshots/super_admin_dashboard.jpg" alt="Super Admin Panel" width="260" /> |
+
+---
+
 ## ✨ Key Features
 
 ### 🛒 Store POS App (Flutter Web & Android)
