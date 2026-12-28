@@ -116,5 +116,11 @@ Check the [`marketing/`](marketing/) folder for the full step-by-step walkthroug
 
 ---
 
+## 👥 Contributors
+- **[MuhamadHanjla01](https://github.com/MuhamadHanjla01)** — Creator & Maintainer
+- **[AliHassanOffical](https://github.com/AliHassanOffical)** — Contributor
+
+---
+
 ## 📄 License
 This project is open-source under the MIT License.
