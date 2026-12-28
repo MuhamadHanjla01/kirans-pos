@@ -319,11 +319,13 @@ class _SupportChatSheetState extends State<_SupportChatSheet> {
       ),
     ];
 
-    return Expanded(
-      child: Column(
-        children: [
-          Expanded(
-            child: ListView.separated(
+    return Flexible(
+      child: Container(
+        color: p.surface,
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
               itemCount: messages.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -406,6 +408,7 @@ class _SupportChatSheetState extends State<_SupportChatSheet> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
