@@ -235,6 +235,27 @@ def merge_store_payload(existing, incoming):
     return merged, did_merge
 
 
+def prune_expired_tickets(tickets):
+    now = datetime.now(timezone.utc)
+    kept = []
+    changed = False
+    for t in tickets:
+        if not isinstance(t, dict):
+            continue
+        ts_str = t.get("lastUserMessageAt") or t.get("createdAt") or ""
+        try:
+            dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            if (now - dt).total_seconds() > 86400:
+                changed = True
+                continue
+        except Exception:
+            pass
+        kept.append(t)
+    return kept, changed
+
+
 def compute_alerts(stores):
     now = dt.datetime.now(dt.timezone.utc)
     alerts = []
@@ -279,7 +300,14 @@ def handle_api(handler, method: str, path: str) -> bool:
         elif path == "/api/alerts":
             handler._send_json(200, {"alerts": compute_alerts(db.get("stores", []))})
         elif path == "/api/support":
-            handler._send_json(200, {"tickets": db.get("supportTickets", [])})
+            with DB_LOCK:
+                tickets, changed = prune_expired_tickets(
+                    db.get("supportTickets", [])
+                )
+                if changed:
+                    db["supportTickets"] = tickets
+                    save_db(db)
+            handler._send_json(200, {"tickets": tickets})
         elif path.startswith("/api/store-rev/"):
             store_id = unquote(path[len("/api/store-rev/") :]).strip()
             store_data = db.get("storeData", {}).get(store_id)
@@ -296,6 +324,46 @@ def handle_api(handler, method: str, path: str) -> bool:
         return True
 
     if method == "POST":
+        if path == "/api/support/reply":
+            try:
+                payload = handler._read_json()
+                ticket_id = str(payload.get("ticketId", "")).strip()
+                text = str(payload.get("text", "")).strip()
+                sender = str(payload.get("sender", "Customer")).strip() or "Customer"
+                is_admin = bool(payload.get("isAdmin", False))
+                if not ticket_id or not text:
+                    handler._send_json(400, {"error": "ticketId and text are required"})
+                    return True
+                now_iso = datetime.now(timezone.utc).isoformat()
+                reply = {
+                    "id": f"r_{int(time.time() * 1000)}",
+                    "sender": sender,
+                    "text": text,
+                    "createdAt": now_iso,
+                    "isAdmin": is_admin,
+                }
+                with DB_LOCK:
+                    db = load_db()
+                    tickets = db.get("supportTickets", [])
+                    updated = None
+                    for t in tickets:
+                        if t.get("id") == ticket_id:
+                            replies = t.get("replies") or []
+                            replies.append(reply)
+                            t["replies"] = replies
+                            if not is_admin:
+                                t["lastUserMessageAt"] = now_iso
+                            updated = t
+                            break
+                    if updated is None:
+                        handler._send_json(404, {"error": "Ticket not found"})
+                        return True
+                    db["supportTickets"] = tickets
+                    save_db(db)
+                handler._send_json(200, {"ticket": updated})
+            except Exception as exc:
+                handler._send_json(500, {"error": str(exc)})
+            return True
         if path != "/api/support":
             handler._send_json(404, {"error": "Not found"})
             return True

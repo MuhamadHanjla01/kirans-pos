@@ -567,23 +567,99 @@ class PosController extends ChangeNotifier {
     notifyListeners();
   }
 
+  String? _activeSupportTicketId;
+
+  SupportTicket? get activeSupportTicket {
+    if (_activeSupportTicketId == null) return null;
+    for (final t in _supportTickets) {
+      if (t.id == _activeSupportTicketId) {
+        if (t.isExpired) return null;
+        return t;
+      }
+    }
+    return null;
+  }
+
+  void clearActiveSupportTicket() {
+    _activeSupportTicketId = null;
+    notifyListeners();
+  }
+
+  Future<void> refreshSupportTickets() async {
+    final serverTickets = await _sync.fetchSupportTickets();
+    if (serverTickets == null) return;
+    _supportTickets = serverTickets.where((t) => !t.isExpired).toList();
+    if (_activeSupportTicketId != null &&
+        !_supportTickets.any((t) => t.id == _activeSupportTicketId)) {
+      _activeSupportTicketId = null;
+    }
+    unawaited(_storage.saveSupportTickets(_supportTickets));
+    notifyListeners();
+  }
+
   Future<bool> submitSupportTicket({
     required String senderName,
     required String contact,
     required String message,
   }) async {
+    final now = DateTime.now();
     final ticket = SupportTicket(
-      id: 't_${DateTime.now().millisecondsSinceEpoch}',
+      id: 't_${now.millisecondsSinceEpoch}',
       senderName: senderName.trim(),
       contact: contact.trim(),
       message: message.trim(),
-      createdAt: DateTime.now(),
+      createdAt: now,
+      lastUserMessageAt: now,
     );
+    _activeSupportTicketId = ticket.id;
     _supportTickets = [ticket, ..._supportTickets];
     unawaited(_storage.saveSupportTickets(_supportTickets));
     final sentToServer = await _sync.submitSupportTicket(ticket);
     notifyListeners();
     return sentToServer;
+  }
+
+  Future<void> replyAsUserToSupportTicket({
+    required String ticketId,
+    required String text,
+  }) async {
+    final cleaned = text.trim();
+    if (cleaned.isEmpty) return;
+    final now = DateTime.now();
+    final senderName = activeStore?.ownerName ??
+        activeStore?.storeName ??
+        'Customer';
+    final reply = SupportReply(
+      id: 'r_${now.millisecondsSinceEpoch}',
+      sender: senderName,
+      text: cleaned,
+      createdAt: now,
+      isAdmin: false,
+    );
+    _supportTickets = _supportTickets.map((t) {
+      if (t.id != ticketId) return t;
+      return t.copyWith(
+        replies: [...t.replies, reply],
+        lastUserMessageAt: now,
+        isResolved: false,
+      );
+    }).toList();
+    unawaited(_storage.saveSupportTickets(_supportTickets));
+    notifyListeners();
+
+    final updated = await _sync.replyToSupportTicketApi(
+      ticketId: ticketId,
+      sender: senderName,
+      text: cleaned,
+      isAdmin: false,
+    );
+    if (updated != null) {
+      _supportTickets = _supportTickets.map((t) {
+        return t.id == ticketId ? updated : t;
+      }).toList();
+      unawaited(_storage.saveSupportTickets(_supportTickets));
+      notifyListeners();
+    }
   }
 
   void toggleResolveTicket(String ticketId) {

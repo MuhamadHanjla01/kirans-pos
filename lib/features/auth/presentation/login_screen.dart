@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'support_chat_sheet.dart';
 import '../../../core/state/pos_controller.dart';
 import '../../../core/theme/pos_theme.dart';
 
@@ -65,6 +66,10 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   void _openSupportSheet() {
+    showSupportChatSheet(context, controller: widget.controller);
+  }
+
+  void _unusedOldSupportSheet() {
     final p = context.posTheme;
     final nameCtrl = TextEditingController();
     final contactCtrl = TextEditingController();

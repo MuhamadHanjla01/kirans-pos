@@ -1,4 +1,5 @@
 import '../models/pos_models.dart';
+import '../widgets/upi_qr_card.dart';
 import 'bill_printer_stub.dart'
     if (dart.library.js_interop) 'bill_printer_web.dart';
 import 'currency_formatter.dart';
@@ -124,12 +125,26 @@ Future<bool> shareKhataLedgerOnWhatsApp({
     }
   }
 
-  msg
-    ..writeln(
-      '*TOTAL PENDING DUE: ${CurrencyFormatter.inr(account.dueAmount, decimals: 2)}*',
-    )
-    ..writeln('Pay via UPI: $upiId')
-    ..writeln('Thank you!');
+  msg.writeln(
+    '*TOTAL PENDING DUE: ${CurrencyFormatter.inr(account.dueAmount, decimals: 2)}*',
+  );
+  if (account.dueAmount > 0 && upiId.trim().isNotEmpty) {
+    final upiUri = buildUpiPaymentUri(
+      upiId: upiId,
+      payeeName: storeName,
+      amount: account.dueAmount,
+      note: 'Khata Payment - ${account.name}',
+    );
+    final qrImageUrl =
+        'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${Uri.encodeComponent(upiUri)}';
+    msg
+      ..writeln('Pay via UPI ID: $upiId')
+      ..writeln('Tap to Pay (UPI): $upiUri')
+      ..writeln('Dynamic UPI QR: $qrImageUrl');
+  } else {
+    msg.writeln('Pay via UPI: $upiId');
+  }
+  msg.writeln('Thank you!');
 
   final url =
       'https://wa.me/$normalizedPhone?text=${Uri.encodeComponent(msg.toString())}';

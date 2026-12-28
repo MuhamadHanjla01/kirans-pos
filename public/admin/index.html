@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="/admin/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Kiran's POS — Smart billing, fast barcode scanning, live Khata ledger, dynamic UPI QR & multi-store SaaS.">
+  <meta name="theme-color" content="#132032">
+
+  <!-- Open Graph / WhatsApp / Instagram / Facebook Link Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kiran's POS">
+  <meta property="og:title" content="Kiran's POS — Smart Barcode Billing & Live Khata">
+  <meta property="og:description" content="Fast barcode billing, automatic product lookup, split Khata ledger, dynamic UPI QR, WhatsApp bills & 20 themes.">
+  <meta property="og:image" content="__OG_IMAGE_URL__">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kiran's POS mobile app and Super Admin dashboard preview">
+  <meta property="og:url" content="__OG_PAGE_URL__">
+
+  <!-- Twitter / X Link Preview -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kiran's POS — Smart Barcode Billing & Live Khata">
+  <meta name="twitter:description" content="Fast barcode billing, live Khata ledger, dynamic UPI QR, WhatsApp bills & Super Admin Portal.">
+  <meta name="twitter:image" content="__OG_IMAGE_URL__">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kiran's POS">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/Icon-512.png">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png">
+  <link rel="shortcut icon" type="image/png" href="favicon.png">
+
+  <title>Kiran's POS — Smart Billing & Khata</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="main.dart.js" as="script" fetchpriority="high">
+  <script src="barcode_engine.js?v=3" defer></script>
+  <script>
+    // Ensure stale Flutter service workers never trap old JS/API logic on mobile or desktop.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        for (var i = 0; i < regs.length; i++) {
+          regs[i].unregister();
+        }
+      }).catch(function () {});
+    }
+    if ('caches' in window) {
+      caches.keys().then(function (keys) {
+        for (var i = 0; i < keys.length; i++) {
+          if (keys[i].indexOf('flutter') !== -1) caches.delete(keys[i]);
+        }
+      }).catch(function () {});
+    }
+  </script>
+  <script>
+    // Apply exact selected POS theme colors synchronously before frame 0 (zero flash).
+    (function () {
+      var THEMES = {
+        executive:      { c:'#F3F4FA', s:'#FFFFFF', b:'#E1E5F2', p:'#312E81', a:'#E0E7FF', t:'#0F172A', m:'#64748B', d:0 },
+        midnight:       { c:'#0A0F1A', s:'#121A29', b:'#212D42', p:'#84CC16', a:'#1E2914', t:'#F1F5F9', m:'#94A3B8', d:1 },
+        oceanic:        { c:'#F0F7FD', s:'#FFFFFF', b:'#D9EAF7', p:'#0369A1', a:'#DDF1FC', t:'#0F172A', m:'#64748B', d:0 },
+        emeraldSage:    { c:'#F1FAF5', s:'#FFFFFF', b:'#E0EFE7', p:'#065E45', a:'#DCF5EA', t:'#0F172A', m:'#64748B', d:0 },
+        sunset:         { c:'#FFF6F0', s:'#FFFFFF', b:'#F5E1D5', p:'#C2410C', a:'#FFE6D5', t:'#0F172A', m:'#64748B', d:0 },
+        royal:          { c:'#F8F3FC', s:'#FFFFFF', b:'#EADDF5', p:'#7E22CE', a:'#F3E8FF', t:'#0F172A', m:'#64748B', d:0 },
+        crimson:        { c:'#FDF2F4', s:'#FFFFFF', b:'#F5DCE1', p:'#BE123C', a:'#FFE4E6', t:'#0F172A', m:'#64748B', d:0 },
+        nordic:         { c:'#F2F5F7', s:'#FFFFFF', b:'#DFE6EC', p:'#334155', a:'#E2E8F0', t:'#0F172A', m:'#64748B', d:0 },
+        golden:         { c:'#FCF7EB', s:'#FFFFFF', b:'#F0E3C6', p:'#92400E', a:'#FEF3C7', t:'#0F172A', m:'#64748B', d:0 },
+        tealHarbor:     { c:'#EFF9F8', s:'#FFFFFF', b:'#D6EAE8', p:'#0F766E', a:'#CCFBF1', t:'#0F172A', m:'#64748B', d:0 },
+        cyber:          { c:'#0E0D14', s:'#181622', b:'#2B263D', p:'#A855F7', a:'#271838', t:'#F1F5F9', m:'#94A3B8', d:1 },
+        forest:         { c:'#0B110D', s:'#131C15', b:'#223026', p:'#84CC16', a:'#1C2B17', t:'#F1F5F9', m:'#94A3B8', d:1 },
+        cobalt:         { c:'#F1F5FD', s:'#FFFFFF', b:'#DCE5F7', p:'#1D4ED8', a:'#DBEAFE', t:'#0F172A', m:'#64748B', d:0 },
+        roseQuartz:     { c:'#FDF2F7', s:'#FFFFFF', b:'#F3DAE7', p:'#9D174D', a:'#FCE7F3', t:'#0F172A', m:'#64748B', d:0 },
+        warmTerracotta: { c:'#FBF4F0', s:'#FFFFFF', b:'#EFDDD3', p:'#9A3412', a:'#FFEDD5', t:'#0F172A', m:'#64748B', d:0 },
+        mintBreeze:     { c:'#EEFBF7', s:'#FFFFFF', b:'#D4EFE6', p:'#047857', a:'#D1FAE5', t:'#0F172A', m:'#64748B', d:0 },
+        deepNight:      { c:'#0B101B', s:'#131A29', b:'#232F46', p:'#FACC15', a:'#2C2610', t:'#F1F5F9', m:'#94A3B8', d:1 },
+        lavender:       { c:'#F5F3FF', s:'#FFFFFF', b:'#E4DDF9', p:'#6D28D9', a:'#EDE9FE', t:'#0F172A', m:'#64748B', d:0 },
+        charcoal:       { c:'#F4F4F5', s:'#FFFFFF', b:'#E2E2E6', p:'#27272A', a:'#E4E4E7', t:'#09090B', m:'#71717A', d:0 },
+        electric:       { c:'#08101E', s:'#101C31', b:'#1E3252', p:'#38BDF8', a:'#0D263B', t:'#F1F5F9', m:'#94A3B8', d:1 }
+      };
+      var id = 'nordic';
+      try {
+        var raw = localStorage.getItem('flutter.kiran_pos_theme_id');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (typeof parsed === 'string' && THEMES[parsed]) id = parsed;
+        }
+      } catch (_) {
+        try {
+          var plain = (localStorage.getItem('flutter.kiran_pos_theme_id') || '').replace(/"/g, '');
+          if (THEMES[plain]) id = plain;
+        } catch (__) {}
+      }
+      var th = THEMES[id] || THEMES.nordic;
+      var root = document.documentElement.style;
+      root.setProperty('--kp-canvas', th.c);
+      root.setProperty('--kp-surface', th.s);
+      root.setProperty('--kp-border', th.b);
+      root.setProperty('--kp-primary', th.p);
+      root.setProperty('--kp-soft', th.a);
+      root.setProperty('--kp-text', th.t);
+      root.setProperty('--kp-muted', th.m);
+      root.setProperty('--kp-shadow', th.d ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.08)');
+      root.setProperty('--kp-bar-bg', th.d ? 'rgba(255,255,255,0.10)' : th.b);
+    })();
+  </script>
+  <style>
+    :root {
+      --kp-canvas: #F2F5F7;
+      --kp-surface: #FFFFFF;
+      --kp-border: #DFE6EC;
+      --kp-primary: #334155;
+      --kp-soft: #E2E8F0;
+      --kp-text: #0F172A;
+      --kp-muted: #64748B;
+      --kp-shadow: rgba(15, 23, 42, 0.08);
+      --kp-bar-bg: #DFE6EC;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--kp-canvas);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      overflow: hidden;
+    }
+    #kp-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--kp-canvas);
+      z-index: 9999;
+      transition: opacity 0.25s ease;
+    }
+    #kp-splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .kp-card {
+      width: min(332px, 100%);
+      padding: 28px 24px 26px;
+      border-radius: 22px;
+      background: var(--kp-surface);
+      border: 1px solid var(--kp-border);
+      box-shadow: 0 12px 34px var(--kp-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: kp-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    /* Crisp, large architectural barcode scanner viewfinder */
+    .kp-scanner {
+      position: relative;
+      width: 100%;
+      height: 146px;
+      border-radius: 16px;
+      background: var(--kp-canvas);
+      border: 1px solid var(--kp-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .kp-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--kp-primary);
+      animation: kp-bracket 2s ease-in-out infinite;
+    }
+    .kp-tl { top: 14px; left: 14px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+    .kp-tr { top: 14px; right: 14px; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; }
+    .kp-bl { bottom: 14px; left: 14px; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
+    .kp-br { bottom: 14px; right: 14px; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+
+    .kp-label {
+      padding: 12px 18px 8px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .kp-bars {
+      display: flex;
+      align-items: stretch;
+      height: 54px;
+      gap: 2.5px;
+    }
+    .kp-bars span {
+      display: block;
+      background: #0F172A;
+    }
+    .kp-digits {
+      margin-top: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: #334155;
+    }
+    .kp-scan-wrap {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      height: 24px;
+      display: flex;
+      align-items: flex-end;
+      pointer-events: none;
+      animation: kp-sweep 1.85s ease-in-out infinite;
+    }
+    .kp-scan-wash {
+      position: absolute;
+      inset: 0;
+      background: var(--kp-primary);
+      opacity: 0.10;
+      border-radius: 2px;
+    }
+    .kp-scan-line {
+      position: relative;
+      width: 100%;
+      height: 2.5px;
+      border-radius: 2px;
+      background: var(--kp-primary);
+    }
+
+    .kp-title {
+      margin-top: 20px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--kp-text);
+    }
+    .kp-sub {
+      margin-top: 4px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--kp-muted);
+    }
+    .kp-bar {
+      margin-top: 20px;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--kp-bar-bg);
+      overflow: hidden;
+      position: relative;
+    }
+    .kp-bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 40%;
+      border-radius: 999px;
+      background: var(--kp-primary);
+      animation: kp-progress 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .kp-status {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--kp-muted);
+      min-height: 16px;
+      transition: opacity 0.18s ease;
+    }
+    @keyframes kp-enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes kp-bracket {
+      0%, 100% { transform: scale(1); opacity: 0.88; }
+      50% { transform: scale(0.94); opacity: 1; }
+    }
+    @keyframes kp-sweep {
+      0%, 100% { top: 20px; }
+      50% { top: 104px; }
+    }
+    @keyframes kp-progress {
+      0% { left: -42%; }
+      100% { left: 102%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="kp-splash">
+    <div class="kp-card">
+      <div class="kp-scanner" aria-hidden="true">
+        <div class="kp-corner kp-tl"></div>
+        <div class="kp-corner kp-tr"></div>
+        <div class="kp-corner kp-bl"></div>
+        <div class="kp-corner kp-br"></div>
+
+        <div class="kp-label">
+          <div class="kp-bars">
+            <span style="width:3px"></span>
+            <span style="width:1.5px"></span>
+            <span style="width:4px"></span>
+            <span style="width:2px"></span>
+            <span style="width:1.5px"></span>
+            <span style="width:5px"></span>
+            <span style="width:2px"></span>
+            <span style="width:3.5px"></span>
+            <span style="width:1.5px"></span>
+            <span style="width:2px"></span>
+            <span style="width:4.5px"></span>
+            <span style="width:1.5px"></span>
+            <span style="width:3px"></span>
+            <span style="width:2px"></span>
+            <span style="width:5px"></span>
+            <span style="width:1.5px"></span>
+            <span style="width:2.5px"></span>
+            <span style="width:3.5px"></span>
+            <span style="width:1.5px"></span>
+            <span style="width:4px"></span>
+            <span style="width:2px"></span>
+            <span style="width:3px"></span>
+          </div>
+          <div class="kp-digits">8 901234 567890</div>
+        </div>
+
+        <div class="kp-scan-wrap">
+          <div class="kp-scan-wash"></div>
+          <div class="kp-scan-line"></div>
+        </div>
+      </div>
+
+      <div class="kp-title">Kiran's POS</div>
+      <div class="kp-sub">Billing &middot; Inventory &middot; Khata</div>
+      <div class="kp-bar"><div class="kp-bar-fill"></div></div>
+      <div class="kp-status" id="kp-status">Loading store...</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var msgs = ['Loading store...', 'Syncing products & Khata...', 'Almost ready...'];
+      var i = 0;
+      var statusEl = document.getElementById('kp-status');
+      var timer = setInterval(function () {
+        if (!statusEl) return;
+        i = (i + 1) % msgs.length;
+        statusEl.style.opacity = '0.35';
+        setTimeout(function () {
+          if (statusEl) {
+            statusEl.textContent = msgs[i];
+            statusEl.style.opacity = '1';
+          }
+        }, 150);
+      }, 1500);
+      window.addEventListener('flutter-first-frame', function () {
+        clearInterval(timer);
+        var el = document.getElementById('kp-splash');
+        if (el) {
+          el.classList.add('hide');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 280);
+        }
+      });
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

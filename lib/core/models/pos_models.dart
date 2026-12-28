@@ -684,6 +684,7 @@ class SupportTicket {
     required this.createdAt,
     this.isResolved = false,
     this.replies = const [],
+    this.lastUserMessageAt,
   });
 
   final String id;
@@ -693,10 +694,17 @@ class SupportTicket {
   final DateTime createdAt;
   final bool isResolved;
   final List<SupportReply> replies;
+  final DateTime? lastUserMessageAt;
+
+  DateTime get effectiveLastUserMessageAt => lastUserMessageAt ?? createdAt;
+  DateTime get expiresAt =>
+      effectiveLastUserMessageAt.add(const Duration(hours: 24));
+  bool get isExpired => DateTime.now().isAfter(expiresAt);
 
   SupportTicket copyWith({
     bool? isResolved,
     List<SupportReply>? replies,
+    DateTime? lastUserMessageAt,
   }) {
     return SupportTicket(
       id: id,
@@ -706,6 +714,7 @@ class SupportTicket {
       createdAt: createdAt,
       isResolved: isResolved ?? this.isResolved,
       replies: replies ?? this.replies,
+      lastUserMessageAt: lastUserMessageAt ?? this.lastUserMessageAt,
     );
   }
 
@@ -717,22 +726,27 @@ class SupportTicket {
         'createdAt': createdAt.toIso8601String(),
         'isResolved': isResolved,
         'replies': replies.map((r) => r.toJson()).toList(),
+        'lastUserMessageAt': effectiveLastUserMessageAt.toIso8601String(),
       };
 
   factory SupportTicket.fromJson(Map<String, dynamic> json) {
     final rawReplies = json['replies'] as List<dynamic>? ?? const [];
+    final created = DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+        DateTime.now();
     return SupportTicket(
       id: json['id'] as String? ?? 't_${DateTime.now().millisecondsSinceEpoch}',
       senderName: json['senderName'] as String? ?? 'Customer',
       contact: json['contact'] as String? ?? '',
       message: json['message'] as String? ?? '',
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-          DateTime.now(),
+      createdAt: created,
       isResolved: json['isResolved'] as bool? ?? false,
       replies: rawReplies
           .whereType<Map>()
           .map((e) => SupportReply.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
+      lastUserMessageAt:
+          DateTime.tryParse(json['lastUserMessageAt'] as String? ?? '') ??
+              created,
     );
   }
 }

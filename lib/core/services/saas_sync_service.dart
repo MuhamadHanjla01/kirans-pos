@@ -195,6 +195,36 @@ class SaasSyncService {
     }
   }
 
+  Future<SupportTicket?> replyToSupportTicketApi({
+    required String ticketId,
+    required String sender,
+    required String text,
+    bool isAdmin = false,
+  }) async {
+    try {
+      final res = await _client
+          .post(
+            _uri('/api/support/reply'),
+            headers: const {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'ticketId': ticketId,
+              'sender': sender,
+              'text': text,
+              'isAdmin': isAdmin,
+            }),
+          )
+          .timeout(const Duration(seconds: 6));
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body) as Map<String, dynamic>;
+        final raw = decoded['ticket'];
+        if (raw is Map<String, dynamic>) {
+          return SupportTicket.fromJson(raw);
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   Future<void> pushSupportTickets(List<SupportTicket> tickets) async {
     try {
       await _client
